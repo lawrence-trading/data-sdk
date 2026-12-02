@@ -46,7 +46,7 @@ pre_open = (
 
 `get_order_book_stocks` reads two sources of the same Format 6 feed, chosen with `mode`:
 
-- `mode="native"`: our own capture in `DATA_SDK_ORDER_BOOK_PARQUET_PATH` (from 2025-05-20).
+- `mode="native"`: our own capture in `DATA_SDK_ORDER_BOOK_PARQUET_PATH` (from 2025-06-02).
 - `mode="tej"`: the TEJ conversion in `DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH` (2020-06-01 to 2026-06-30). `timestamp` is null.
 - `mode="merged"` (default): the TEJ file when the day has one, otherwise the native file. A day in neither raises `FileNotFoundError`.
 
@@ -89,7 +89,7 @@ export DATA_SDK_FINMIND_BROKER_PATH="/mnt/nfs/backup/finmind_broker"
 export DATA_SDK_FINMIND_BROKER_WARRANT_PATH="/mnt/nfs/backup/finmind_broker/warrant_daily"
 export DATA_SDK_SHIOAJI_TICKS_PATH="/mnt/nfs/backup/shioaji_ticks"
 export DATA_SDK_SHIOAJI_FUTURES_TICKS_PATH="/mnt/nfs/backup/shioaji_futures_ticks"
-export DATA_SDK_ORDER_BOOK_PARQUET_PATH="/mnt/nfs/backup/parquets"
+export DATA_SDK_ORDER_BOOK_PARQUET_PATH="/mnt/nfs/backup/native_parquets"
 export DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH="/mnt/nfs/backup/tej_parquets"
 export DATA_SDK_TEJ_CACHE_PATH="/mnt/nfs/backup/tej_cache"
 export DATA_SDK_FOP_PARQUET_PATH="/mnt/nfs/backup/fop_parquets"
