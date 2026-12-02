@@ -46,7 +46,7 @@ pre_open = (
 
 `get_order_book_stocks` reads two sources of the same Format 6 feed, chosen with `mode`:
 
-- `mode="native"`: our own capture in `DATA_SDK_ORDER_BOOK_PARQUET_PATH` (all recorders merged, in sequence order; from 2025-06-02).
+- `mode="native"`: our own capture in `DATA_SDK_ORDER_BOOK_PARQUET_PATH` (from 2025-06-02).
 - `mode="tej"`: the TEJ conversion in `DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH` (2020-06-01 to 2026-06-30). `timestamp` is null.
 - `mode="merged"` (default): the TEJ file when the day has one, otherwise the native file. A day in neither raises `FileNotFoundError`.
 
