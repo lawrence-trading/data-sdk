@@ -1,14 +1,19 @@
-"""Offline tests for get_order_book_stocks(mode=...) (no network, no NFS)."""
+"""Offline tests for the order book readers (no network, no NFS)."""
 import datetime as dt
 
 import pandas as pd
 import polars as pl
 import pytest
 
-from data_sdk.wrappers.order_book_wrapper import get_order_book_stocks
+from data_sdk.wrappers.order_book_wrapper import (
+    get_order_book_odd_lots,
+    get_order_book_stocks,
+    get_order_book_warrant,
+)
 
 DAY = "2026-06-30"
-NAME = "twseudp_20260630_0825_all.parquet"
+NAME = "twseudp_20260630_0825_all.parquet"        # TEJ directory
+NATIVE = "twse/twse_20260630_0825_unique.parquet"  # native directory
 
 COLUMNS = (
     [
@@ -67,15 +72,15 @@ def _read(mode, **kwargs):
 
 def test_native_and_tej_modes_read_their_own_directory(dirs):
     native, tej = dirs
-    _write(native / NAME, [1, 2, 4], deal_price=10.0, timestamp=CAPTURED, cumulative_dtype=pl.Int32)
+    _write(native / NATIVE, [1, 2, 4], deal_price=10.0, timestamp=CAPTURED, cumulative_dtype=pl.Int32)
     _write(tej / NAME, [1, 2, 3, 4, 5], deal_price=20.0, timestamp=None)
-    assert _read("native").equals(pl.read_parquet(native / NAME))
+    assert _read("native").equals(pl.read_parquet(native / NATIVE))
     assert _read("tej").equals(pl.read_parquet(tej / NAME))
 
 
 def test_merged_returns_tej_when_both_files_exist(dirs):
     native, tej = dirs
-    _write(native / NAME, [1, 2, 4, 6], deal_price=10.0, timestamp=CAPTURED)
+    _write(native / NATIVE, [1, 2, 4, 6], deal_price=10.0, timestamp=CAPTURED)
     _write(tej / NAME, [1, 2, 3, 4, 5], deal_price=20.0, timestamp=None)
     assert _read("merged").equals(pl.read_parquet(tej / NAME))
 
@@ -85,13 +90,13 @@ def test_merged_returns_the_only_file_present(dirs):
     _write(tej / NAME, [1, 2, 3], deal_price=20.0, timestamp=None)
     assert _read("merged").equals(pl.read_parquet(tej / NAME))
     (tej / NAME).unlink()
-    _write(native / NAME, [1, 2], deal_price=10.0, timestamp=CAPTURED)
-    assert _read("merged").equals(pl.read_parquet(native / NAME))
+    _write(native / NATIVE, [1, 2], deal_price=10.0, timestamp=CAPTURED)
+    assert _read("merged").equals(pl.read_parquet(native / NATIVE))
 
 
 def test_merged_is_the_default_mode(dirs):
     native, tej = dirs
-    _write(native / NAME, [1, 6], deal_price=10.0, timestamp=CAPTURED)
+    _write(native / NATIVE, [1, 6], deal_price=10.0, timestamp=CAPTURED)
     _write(tej / NAME, [1, 2], deal_price=20.0, timestamp=None)
     lf = get_order_book_stocks(DAY, is_twse=True, lazy=True, format_match_time=False)
     assert lf.collect()["transmission_number"].to_list() == [1, 2]
@@ -99,23 +104,23 @@ def test_merged_is_the_default_mode(dirs):
 
 @pytest.mark.parametrize("mode", ["native", "tej", "merged"])
 def test_missing_day_raises_at_the_call_even_when_lazy(dirs, mode):
-    with pytest.raises(FileNotFoundError, match=NAME):
+    with pytest.raises(FileNotFoundError, match=NATIVE if mode == "native" else NAME):
         get_order_book_stocks(DAY, is_twse=True, lazy=True, mode=mode)
 
 
 @pytest.mark.parametrize("mode", ["native", "tej"])
 def test_native_and_tej_modes_do_not_fall_back_to_the_other_file(dirs, mode):
     native, tej = dirs
-    other = tej if mode == "native" else native
-    _write(other / NAME, [1, 2], deal_price=10.0, timestamp=CAPTURED)
-    with pytest.raises(FileNotFoundError, match=NAME):
+    other = tej / NAME if mode == "native" else native / NATIVE
+    _write(other, [1, 2], deal_price=10.0, timestamp=CAPTURED)
+    with pytest.raises(FileNotFoundError, match=NATIVE if mode == "native" else NAME):
         get_order_book_stocks(DAY, is_twse=True, lazy=True, mode=mode)
 
 
 @pytest.mark.parametrize("mode", ["native", "tej", "merged"])
 def test_sid_and_match_time_format_apply_in_every_mode(dirs, mode):
     native, tej = dirs
-    _write(native / NAME, [1, 2, 4, 7], deal_price=10.0, timestamp=CAPTURED)
+    _write(native / NATIVE, [1, 2, 4, 7], deal_price=10.0, timestamp=CAPTURED)
     _write(tej / NAME, [1, 2, 3, 4, 5], deal_price=20.0, timestamp=None)
     out = get_order_book_stocks(DAY, is_twse=True, sid="2330", mode=mode)
     assert isinstance(out, pd.DataFrame)
@@ -127,14 +132,23 @@ def test_sid_and_match_time_format_apply_in_every_mode(dirs, mode):
 
 def test_merged_without_tej_path_set_warns_and_falls_back_to_native(dirs, tmp_path, monkeypatch, capsys):
     native, tej = dirs
-    _write(native / NAME, [1, 2], deal_price=10.0, timestamp=CAPTURED)
+    _write(native / NATIVE, [1, 2], deal_price=10.0, timestamp=CAPTURED)
     _write(tej / NAME, [1, 2, 3], deal_price=20.0, timestamp=None)
     monkeypatch.delenv("DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH")
     monkeypatch.chdir(tmp_path)  # no twseudp_* file at the top level, so "." has no TEJ day
-    assert _read("merged").equals(pl.read_parquet(native / NAME))
+    assert _read("merged").equals(pl.read_parquet(native / NATIVE))
     assert "DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH not set" in capsys.readouterr().err
 
 
 def test_unknown_mode_is_rejected(dirs):
     with pytest.raises(ValueError):
         get_order_book_stocks(DAY, is_twse=True, mode="both")
+
+
+@pytest.mark.parametrize("reader,item", [(get_order_book_odd_lots, "otc_ip5"), (get_order_book_warrant, "otc_warranty")])
+def test_odd_lots_and_warrants_read_the_item_folder(dirs, reader, item):
+    native, _ = dirs
+    path = native / item / f"{item}_20260630_0825_unique.parquet"
+    _write(path, [1, 2, 3], deal_price=10.0, timestamp=CAPTURED)
+    out = reader(DAY, is_twse=False, lazy=True, format_match_time=False).collect()
+    assert out.equals(pl.read_parquet(path))

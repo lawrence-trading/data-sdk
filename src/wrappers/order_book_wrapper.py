@@ -17,10 +17,15 @@ def _tej_order_book_base_path() -> Path:
     return env_path("DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH")
 
 
+def _native_path(item: str, day_plain: str) -> Path:
+    """<native base>/<item>/<item>_YYYYMMDD_0825_unique.parquet (the native_parquets layout)."""
+    return _order_book_base_path() / item / f"{item}_{day_plain}_0825_unique.parquet"
+
+
 def _stocks_lazy(day_plain: str, is_twse: bool, mode: str) -> pl.LazyFrame:
     """Scan one day of regular-lot Format 6; FileNotFoundError at the call when the file is missing."""
-    name = f"{'twseudp' if is_twse else 'otcudp'}_{day_plain}_0825_all.parquet"
-    tej_path, native_path = _tej_order_book_base_path() / name, _order_book_base_path() / name
+    tej_path = _tej_order_book_base_path() / f"{'twseudp' if is_twse else 'otcudp'}_{day_plain}_0825_all.parquet"
+    native_path = _native_path("twse" if is_twse else "otc", day_plain)
 
     if mode == "tej":
         if not tej_path.exists():
@@ -67,10 +72,11 @@ def get_order_book_stocks(
 ) -> Union[pd.DataFrame, pl.LazyFrame]:
     """Load order book (regular lots) from parquet for a given day, optionally filtered by stock.
 
-    Native parquet path is taken from DATA_SDK_ORDER_BOOK_PARQUET_PATH (e.g. /mnt/nfs/backup/parquets);
-    TEJ parquet path from DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH (e.g. /mnt/nfs/backup/tej_parquets).
-    Files are named twseudp_YYYYMMDD_0825_all.parquet (TWSE) or otcudp_YYYYMMDD_0825_all.parquet (OTC)
-    in both directories, with the same 36 columns.
+    Native parquet path is taken from DATA_SDK_ORDER_BOOK_PARQUET_PATH (e.g. /mnt/nfs/backup/native_parquets);
+    files are twse/twse_YYYYMMDD_0825_unique.parquet (TWSE) or otc/otc_YYYYMMDD_0825_unique.parquet (OTC).
+    TEJ parquet path from DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH (e.g. /mnt/nfs/backup/tej_parquets);
+    files are twseudp_YYYYMMDD_0825_all.parquet (TWSE) or otcudp_YYYYMMDD_0825_all.parquet (OTC).
+    Both have the same 36 columns.
 
     Args:
         day: Trading day, e.g. "2026-02-11" or "20260211".
@@ -113,7 +119,7 @@ def get_order_book_odd_lots(
     """Load order book (odd lots) from parquet for a given day, optionally filtered by stock.
 
     Parquet path is taken from DATA_SDK_ORDER_BOOK_PARQUET_PATH.
-    Files are named twse_ip5_YYYYMMDD_0825_all.parquet (TWSE) or otc_ip5_YYYYMMDD_0825_all.parquet (OTC).
+    Files are twse_ip5/twse_ip5_YYYYMMDD_0825_unique.parquet (TWSE) or otc_ip5/otc_ip5_YYYYMMDD_0825_unique.parquet (OTC).
 
     Args:
         day: Trading day, e.g. "2026-02-11" or "20260211".
@@ -129,10 +135,7 @@ def get_order_book_odd_lots(
         pandas DataFrame or polars LazyFrame. match_time is formatted as HH:MM:SS.ffffff
         unless format_match_time is False, in which case it stays the raw Int64.
     """
-    base = _order_book_base_path()
-    day_plain = day.replace("-", "")
-    prefix = "twse_ip5" if is_twse else "otc_ip5"
-    path = base / f"{prefix}_{day_plain}_0825_all.parquet"
+    path = _native_path("twse_ip5" if is_twse else "otc_ip5", day.replace("-", ""))
 
     df_lazy = pl.scan_parquet(str(path))
     if sid is not None:
@@ -155,7 +158,8 @@ def get_order_book_warrant(
     """Load order book (warrant) from parquet for a given day, optionally filtered by warrant code.
 
     Parquet path is taken from DATA_SDK_ORDER_BOOK_PARQUET_PATH.
-    Files are named twse_warranty_YYYYMMDD_0825_all.parquet (TWSE) or otc_warranty_YYYYMMDD_0825_all.parquet (OTC).
+    Files are twse_warranty/twse_warranty_YYYYMMDD_0825_unique.parquet (TWSE) or
+    otc_warranty/otc_warranty_YYYYMMDD_0825_unique.parquet (OTC).
 
     Args:
         day: Trading day, e.g. "2026-02-11" or "20260211".
@@ -171,10 +175,7 @@ def get_order_book_warrant(
         pandas DataFrame or polars LazyFrame. match_time is formatted as HH:MM:SS.ffffff
         unless format_match_time is False, in which case it stays the raw Int64.
     """
-    base = _order_book_base_path()
-    day_plain = day.replace("-", "")
-    prefix = "twse_warranty" if is_twse else "otc_warranty"
-    path = base / f"{prefix}_{day_plain}_0825_all.parquet"
+    path = _native_path("twse_warranty" if is_twse else "otc_warranty", day.replace("-", ""))
 
     df_lazy = pl.scan_parquet(str(path))
     if sid is not None:
