@@ -68,20 +68,18 @@ Columns and codes follow the exchange's file layouts:
 <details>
 <summary><code>get_microdata_broker_mapping()</code>: columns and use</summary>
 
-The table (940 rows) maps `order_no1_broker` to a broker:
+Maps `order_no1_broker` to a broker:
 
 | column | type | meaning |
 |---|---|---|
 | `enc_code` | str | the `order_no1_broker` code; null where `status` is `real_unmatched` |
 | `broker_id` | str | the broker's ID; null where `status` is `enc_unmatched` |
 | `broker_name` | str | the broker's name; null where `status` is `enc_unmatched` |
-| `status` | str | `matched` (900), `enc_unmatched` (38, a code with no broker), `real_unmatched` (2, a broker with no code) |
+| `status` | str | `matched`, `enc_unmatched` (a code with no broker), `real_unmatched` (a broker with no code) |
 | `votes` | u32 | votes for `broker_id` in the matching; null unless `matched` |
 | `second_votes` | u32 | votes for the runner-up broker; null unless `matched` |
 | `v1_v2_ratio` | f64 | `votes` / `second_votes`; null unless `matched` |
 | `n_days` | u32 | days the votes cover (1 to 8); null unless `matched` |
-
-The meanings of `votes`, `second_votes` and `n_days` are read from their names.
 
 Codes with no broker carry about 40% of orders and 4% of trades on 2025-04-30, varying by stock.
 
