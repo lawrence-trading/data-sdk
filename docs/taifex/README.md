@@ -1,4 +1,17 @@
-# TAIFEX futures and options
+# TAIFEX
+
+## Intraday VIX
+
+Set `DATA_SDK_VIX_PARQUET_PATH` to the TAIFEX daily parquet directory and
+`FINMIND_API_TOKEN` for FinMind access. Both dates are inclusive.
+
+```python
+from data_sdk import VixWrapper
+
+vix = VixWrapper()
+df = vix.get_vix("2026-02-26", "2026-03-02")
+finmind_df = vix.get_vix_finmind("2026-03-02", "2026-03-02")
+```
 
 ## TAIFEX futures/options (FOP) parquet
 
