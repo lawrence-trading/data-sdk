@@ -78,10 +78,16 @@ Columns and codes follow the exchange's file layouts:
 
 | column | type | meaning |
 |---|---|---|
-| `enc_code` | str | the `order_no1_broker` code |
-| `broker_id`, `broker_name` | str | the broker; null where `status` is `enc_unmatched` |
-| `status` | str | `matched` (900), `enc_unmatched` (38, a code with no broker), `real_unmatched` (2, a broker with no code; `enc_code` is null) |
-| `votes`, `second_votes`, `v1_v2_ratio`, `n_days` | u32, u32, f64, u32 | statistics from building the table; the method is not documented |
+| `enc_code` | str | the `order_no1_broker` code; null where `status` is `real_unmatched` |
+| `broker_id` | str | the broker's ID; null where `status` is `enc_unmatched` |
+| `broker_name` | str | the broker's name; null where `status` is `enc_unmatched` |
+| `status` | str | `matched` (900), `enc_unmatched` (38, a code with no broker), `real_unmatched` (2, a broker with no code) |
+| `votes` | u32 | votes for `broker_id` in the matching; null unless `matched` |
+| `second_votes` | u32 | votes for the runner-up broker; null unless `matched` |
+| `v1_v2_ratio` | f64 | `votes` / `second_votes`; null unless `matched` |
+| `n_days` | u32 | days the votes cover (1 to 8); null unless `matched` |
+
+The meanings of `votes`, `second_votes` and `n_days` are read from their names.
 
 Codes with no broker carry about 40% of orders and 4% of trades on 2025-04-30, varying by stock.
 
