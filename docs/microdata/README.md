@@ -64,3 +64,17 @@ Columns and codes follow the exchange's file layouts:
 - When summing `changed_volume` over an order's rows, leave out codes 7 and 8: they repeat the open quantity instead of changing it. Fills are not order rows; they are in the trade records.
 - Most fills have a buy row and a sell row with the same `trade_no`; some have only one side.
 - A fill's `order_type` can differ from its order's (about 2% of fills, mostly margin vs cash).
+
+## Appendix: broker code table
+
+Not read by data-sdk. `broker_mapping/broker_mapping.parquet` under the same directory
+(940 rows) maps `order_no1_broker` to a broker:
+
+| column | type | meaning |
+|---|---|---|
+| `enc_code` | str | the `order_no1_broker` code |
+| `broker_id`, `broker_name` | str | the broker; null where `status` is `enc_unmatched` |
+| `status` | str | `matched` (900), `enc_unmatched` (38, a code with no broker), `real_unmatched` (2, a broker with no code; `enc_code` is null) |
+| `votes`, `second_votes`, `v1_v2_ratio`, `n_days` | u32, u32, f64, u32 | statistics from building the table; the method is not documented |
+
+Codes with no broker carry about 40% of orders and 4% of trades on 2025-04-30, varying by stock.
