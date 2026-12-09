@@ -67,8 +67,14 @@ Columns and codes follow the exchange's file layouts:
 
 ## Appendix: broker code table
 
-Not read by data-sdk. `broker_mapping/broker_mapping.parquet` under the same directory
-(940 rows) maps `order_no1_broker` to a broker:
+> [!WARNING]
+> Not reliable. The table is not from the exchange, how it was built is not documented,
+> and 38 codes have no broker.
+
+<details>
+<summary><code>get_microdata_broker_mapping()</code>: columns and use</summary>
+
+`broker_mapping/broker_mapping.parquet` under the same directory (940 rows) maps `order_no1_broker` to a broker:
 
 | column | type | meaning |
 |---|---|---|
@@ -78,3 +84,13 @@ Not read by data-sdk. `broker_mapping/broker_mapping.parquet` under the same dir
 | `votes`, `second_votes`, `v1_v2_ratio`, `n_days` | u32, u32, f64, u32 | statistics from building the table; the method is not documented |
 
 Codes with no broker carry about 40% of orders and 4% of trades on 2025-04-30, varying by stock.
+
+```python
+from data_sdk import get_microdata_broker_mapping
+
+brokers = get_microdata_broker_mapping()
+orders = orders.merge(brokers[["enc_code", "broker_id", "broker_name"]],
+                      left_on="order_no1_broker", right_on="enc_code", how="left")
+```
+
+</details>
