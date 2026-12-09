@@ -12,6 +12,7 @@ from .fop_wrapper import get_fop_parquet, get_fop_order_book
 from .tw_microdata_wrapper import (
     get_microdata_orders,
     get_microdata_trades,
+    get_microdata_broker_mapping,
 )
 
 __all__ = [
@@ -27,4 +28,5 @@ __all__ = [
     "WarrantInfoWrapper",
     "get_microdata_orders",
     "get_microdata_trades",
+    "get_microdata_broker_mapping",
 ]
