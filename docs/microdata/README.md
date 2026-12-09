@@ -1,14 +1,22 @@
 # TWSE order and trade records (委託檔 / 成交檔)
 
-TWSE order events and fills, one file per trading day from 2022-04-01 to 2025-04-30 (746 days).
-Read them with `get_microdata_orders`, `get_microdata_trades` and `get_microdata_broker_mapping`
-(see the [main README](../../README.md)). The files are under `DATA_SDK_TW_MICRODATA_PATH`
-(`/mnt/nfs/backup/tw_microdata`):
+TWSE order events and fills, one file per trading day from 2022-04-01 to 2025-04-30 (746 days),
+under `DATA_SDK_TW_MICRODATA_PATH` (`/mnt/nfs/backup/tw_microdata`):
 
 ```
 orders/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet   order records
 trades/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet   trade records
 broker_mapping/broker_mapping.parquet                    broker code table
+```
+
+```python
+from data_sdk import get_microdata_broker_mapping, get_microdata_orders, get_microdata_trades
+
+orders = get_microdata_orders("2025-04-30", sid="2330")
+trades = get_microdata_trades("2025-04-30", lazy=True)  # entire day as a LazyFrame
+brokers = get_microdata_broker_mapping()
+orders = orders.merge(brokers[["enc_code", "broker_id", "broker_name"]],
+                      left_on="order_no1_broker", right_on="enc_code", how="left")
 ```
 
 Columns and codes follow the exchange's file layouts:

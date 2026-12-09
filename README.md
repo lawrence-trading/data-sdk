@@ -177,23 +177,6 @@ df_warrant = get_order_book_warrant("2026-01-02", is_twse=True)           # all 
 df_w_sid   = get_order_book_warrant("2026-01-02", is_twse=True, sid="700339")  # single warrant
 ```
 
-### TWSE order and trade records (委託檔 / 成交檔)
-
-TWSE order and trade records, one file per day from 2022-04-01 to 2025-04-30
-(requires `DATA_SDK_TW_MICRODATA_PATH`). `order_no1_broker` is an anonymised broker code that
-the broker code table maps to a broker. Columns and codes: [docs/microdata](docs/microdata/README.md).
-
-```python
-from data_sdk import get_microdata_broker_mapping, get_microdata_orders, get_microdata_trades
-
-orders = get_microdata_orders("2025-04-30", sid="2330")
-trades = get_microdata_trades("2025-04-30", lazy=True)  # entire day as a LazyFrame
-brokers = get_microdata_broker_mapping()
-orders = orders.merge(brokers[["enc_code", "broker_id", "broker_name"]],
-                      left_on="order_no1_broker", right_on="enc_code", how="left")
-```
-
-
 ### Use LazyFrame for parquet reads (recommended)
 
 When reading order-book parquet files, prefer `lazy=True` so the SDK returns a Polars `LazyFrame`.
@@ -238,3 +221,4 @@ See `examples/example_crawler.py` for a complete example.
 # More features
 
 - [TAIFEX](docs/taifex/README.md): intraday VIX, futures/options market-data parquets and the order book rebuilt from them.
+- [TWSE order and trade records](docs/microdata/README.md): 委託檔 / 成交檔 and the broker code table, 2022-04-01 to 2025-04-30.
