@@ -1,12 +1,6 @@
 # TWSE order and trade records (委託檔 / 成交檔)
 
-TWSE order events and fills, one file per trading day from 2022-04-01 to 2025-04-30 (746 days),
-under `DATA_SDK_TW_MICRODATA_PATH` (`/mnt/nfs/backup/tw_microdata`):
-
-```
-orders/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet   order records
-trades/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet   trade records
-```
+TWSE order events and fills from 2022-04-01 to 2025-04-30 (requires `DATA_SDK_TW_MICRODATA_PATH`).
 
 ```python
 from data_sdk import get_microdata_orders, get_microdata_trades
@@ -74,7 +68,7 @@ Columns and codes follow the exchange's file layouts:
 <details>
 <summary><code>get_microdata_broker_mapping()</code>: columns and use</summary>
 
-`broker_mapping/broker_mapping.parquet` under the same directory (940 rows) maps `order_no1_broker` to a broker:
+The table (940 rows) maps `order_no1_broker` to a broker:
 
 | column | type | meaning |
 |---|---|---|
