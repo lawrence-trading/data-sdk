@@ -95,6 +95,7 @@ export DATA_SDK_TEJ_CACHE_PATH="/mnt/nfs/backup/tej_cache"
 export DATA_SDK_FOP_PARQUET_PATH="/mnt/nfs/backup/fop_parquets"
 export DATA_SDK_VIX_PARQUET_PATH="/mnt/nfs/backup/taifex_vix/parquet"
 export DATA_SDK_WARRANT_HISTORY_PATH="/mnt/nfs/backup/warrant_history"
+export DATA_SDK_TW_MICRODATA_PATH="/mnt/nfs/backup/tw_microdata"
 ```
 
 ### API Keys
@@ -174,6 +175,23 @@ df_ob_tej = get_order_book_stocks("2021-06-29", is_twse=True, mode="tej")       
 df_odd = get_order_book_odd_lots("2026-01-02", is_twse=True, sid="2330")
 df_warrant = get_order_book_warrant("2026-01-02", is_twse=True)           # all warrants
 df_w_sid   = get_order_book_warrant("2026-01-02", is_twse=True, sid="700339")  # single warrant
+```
+
+### TWSE order and trade records (委託檔 / 成交檔)
+
+TWSE order and trade records, one file per day from 2022-04-01 to 2025-04-30
+(requires `DATA_SDK_TW_MICRODATA_PATH`). `order_no1_broker` is an anonymised broker code;
+the broker code table maps it (`enc_code`) to `broker_id` / `broker_name`. Codes it could not
+match (`status` = `enc_unmatched`) have no broker: about 40% of orders and 4% of trades on 2025-04-30, varying by stock.
+
+```python
+from data_sdk import get_microdata_broker_mapping, get_microdata_orders, get_microdata_trades
+
+orders = get_microdata_orders("2025-04-30", sid="2330")
+trades = get_microdata_trades("2025-04-30", lazy=True)  # entire day as a LazyFrame
+brokers = get_microdata_broker_mapping()
+orders = orders.merge(brokers[["enc_code", "broker_id", "broker_name"]],
+                      left_on="order_no1_broker", right_on="enc_code", how="left")
 ```
 
 ### Use LazyFrame for parquet reads (recommended)
