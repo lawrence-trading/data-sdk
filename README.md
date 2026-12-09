@@ -176,20 +176,6 @@ df_warrant = get_order_book_warrant("2026-01-02", is_twse=True)           # all 
 df_w_sid   = get_order_book_warrant("2026-01-02", is_twse=True, sid="700339")  # single warrant
 ```
 
-### TAIFEX
-
-Intraday VIX (requires `DATA_SDK_VIX_PARQUET_PATH`), raw TAIFEX futures/options market-data
-parquets and the order book rebuilt from them (requires `DATA_SDK_FOP_PARQUET_PATH`).
-Formats, columns and caveats: [docs/taifex](docs/taifex/README.md).
-
-```python
-from data_sdk import VixWrapper, get_fop_order_book, get_fop_parquet
-
-df_vix = VixWrapper().get_vix("2026-02-26", "2026-03-02")
-df_deals = get_fop_parquet("2026-07-03", "futures", "i024", instrument="TXFG6")
-df_book = get_fop_order_book("2026-07-03", "futures", "TXFG6")
-```
-
 ### Use LazyFrame for parquet reads (recommended)
 
 When reading order-book parquet files, prefer `lazy=True` so the SDK returns a Polars `LazyFrame`.
@@ -230,3 +216,7 @@ df_combined = get_intraday_lending_info("2024-01-02")
 ```
 
 See `examples/example_crawler.py` for a complete example.
+
+# More features
+
+- [TAIFEX](docs/taifex/README.md): intraday VIX, futures/options market-data parquets and the order book rebuilt from them.
