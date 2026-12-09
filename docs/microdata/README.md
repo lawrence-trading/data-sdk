@@ -1,6 +1,6 @@
 # TWSE order and trade records (委託檔 / 成交檔)
 
-TWSE order events and fills from 2022-04-01 to 2025-04-30 (requires `DATA_SDK_TW_MICRODATA_PATH`).
+TWSE order events and fills (requires `DATA_SDK_TW_MICRODATA_PATH`).
 
 ```python
 from data_sdk import get_microdata_orders, get_microdata_trades

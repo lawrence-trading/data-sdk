@@ -36,7 +36,7 @@ def get_microdata_orders(
     """Load TWSE order records (委託檔) for a given day, optionally filtered by stock.
 
     Path is taken from DATA_SDK_TW_MICRODATA_PATH (e.g. /mnt/nfs/backup/tw_microdata);
-    files are orders/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet, 2022-04-01 .. 2025-04-30.
+    files are orders/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet.
     `order_no1_broker` is an anonymised broker code: join it to `enc_code` of
     get_microdata_broker_mapping() for the broker. A missing day raises FileNotFoundError.
 
