@@ -221,4 +221,4 @@ See `examples/example_crawler.py` for a complete example.
 # More features
 
 - [TAIFEX](docs/taifex/README.md): intraday VIX, futures/options market-data parquets and the order book rebuilt from them.
-- [TWSE order and trade records](docs/microdata/README.md): 委託檔 / 成交檔 and the broker code table.
+- [TWSE order and trade records](docs/microdata/README.md): 委託檔 / 成交檔.

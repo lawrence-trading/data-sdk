@@ -6,17 +6,13 @@ under `DATA_SDK_TW_MICRODATA_PATH` (`/mnt/nfs/backup/tw_microdata`):
 ```
 orders/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet   order records
 trades/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet   trade records
-broker_mapping/broker_mapping.parquet                    broker code table
 ```
 
 ```python
-from data_sdk import get_microdata_broker_mapping, get_microdata_orders, get_microdata_trades
+from data_sdk import get_microdata_orders, get_microdata_trades
 
 orders = get_microdata_orders("2025-04-30", sid="2330")
 trades = get_microdata_trades("2025-04-30", lazy=True)  # entire day as a LazyFrame
-brokers = get_microdata_broker_mapping()
-orders = orders.merge(brokers[["enc_code", "broker_id", "broker_name"]],
-                      left_on="order_no1_broker", right_on="enc_code", how="left")
 ```
 
 Columns and codes follow the exchange's file layouts:
@@ -61,19 +57,6 @@ Columns and codes follow the exchange's file layouts:
 | `trade_no` | u32 | fill number, unique across the market for the day |
 | `trade_price` | decimal(10,2) | fill price |
 | `trade_volume` | i64 | shares filled |
-
-## Broker code table
-
-`get_microdata_broker_mapping`, 940 rows:
-
-| column | type | meaning |
-|---|---|---|
-| `enc_code` | str | the `order_no1_broker` code |
-| `broker_id`, `broker_name` | str | the broker; null where `status` is `enc_unmatched` |
-| `status` | str | `matched` (900), `enc_unmatched` (38, a code with no broker), `real_unmatched` (2, a broker with no code; `enc_code` is null) |
-| `votes`, `second_votes`, `v1_v2_ratio`, `n_days` | u32, u32, f64, u32 | statistics from building the table; the method is not documented |
-
-Codes with no broker carry about 40% of orders and 4% of trades on 2025-04-30, varying by stock.
 
 ## Notes
 

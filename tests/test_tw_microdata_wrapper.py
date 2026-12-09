@@ -6,7 +6,6 @@ import polars as pl
 import pytest
 
 from data_sdk.wrappers.tw_microdata_wrapper import (
-    get_microdata_broker_mapping,
     get_microdata_orders,
     get_microdata_trades,
 )
@@ -51,13 +50,3 @@ def test_sid_filters_on_code_and_the_default_is_pandas(base, reader, kind):
 def test_missing_day_raises_at_the_call_even_when_lazy(base, reader, kind):
     with pytest.raises(FileNotFoundError, match="date=20250430"):
         reader("2025-04-30", lazy=True)
-
-
-def test_broker_mapping(base):
-    with pytest.raises(FileNotFoundError):
-        get_microdata_broker_mapping()
-    df = pl.DataFrame({"enc_code": ["0425", "862M"], "broker_id": ["9268", None], "status": ["matched", "enc_unmatched"]})
-    (base / "broker_mapping").mkdir()
-    df.write_parquet(base / "broker_mapping" / "broker_mapping.parquet")
-    assert get_microdata_broker_mapping(lazy=True).collect().equals(df)
-    assert get_microdata_broker_mapping()["enc_code"].tolist() == ["0425", "862M"]
