@@ -37,8 +37,7 @@ def get_microdata_orders(
 
     Path is taken from DATA_SDK_TW_MICRODATA_PATH (e.g. /mnt/nfs/backup/tw_microdata);
     files are orders/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet.
-    `order_no1_broker` is an anonymised broker code: join it to `enc_code` of
-    get_microdata_broker_mapping() for the broker. A missing day raises FileNotFoundError.
+    `order_no1_broker` is an anonymised broker code. A missing day raises FileNotFoundError.
 
     Args:
         day: Trading day, e.g. "2025-04-30" or "20250430".
@@ -59,15 +58,3 @@ def get_microdata_trades(
     DATA_SDK_TW_MICRODATA_PATH; otherwise as get_microdata_orders().
     """
     return _read_day("trades", day, sid, lazy)
-
-
-def get_microdata_broker_mapping(lazy: bool = False) -> Union[pd.DataFrame, pl.LazyFrame]:
-    """Load the broker code table, broker_mapping/broker_mapping.parquet under DATA_SDK_TW_MICRODATA_PATH.
-
-    `enc_code` is the `order_no1_broker` code of the order and trade records; `broker_id` and
-    `broker_name` are null where `status` is "enc_unmatched", and "real_unmatched" rows have no `enc_code`.
-    """
-    df_lazy = pl.scan_parquet(str(_existing(_microdata_base_path() / "broker_mapping" / "broker_mapping.parquet")))
-    if lazy:
-        return df_lazy
-    return df_lazy.collect().to_pandas()
