@@ -82,24 +82,6 @@ FinMind counts their volume in another code of the same broker:
 They carry far more volume than the head-office codes. In FinMind's `9800` 元大 for TWSE stocks, `9887` is 55–84% of the
 volume depending on the day, `980T` most of the rest, and `9800` itself about 1% or less.
 
-## Comparing with FinMind's branch data
-
-FinMind's branch data for TWSE stocks has no rows for proprietary desks or hidden branches, and leaves out block trades.
-Map each code to the FinMind ID that holds its volume, and drop `trade_type` 1:
-
-```python
-HIDDEN = {"9887": "9800", "9699": "9600", "9A95": "9A00", "9182": "9100",
-          "9203": "9200", "8889": "8888", "538L": "5380"}
-
-def finmind_id(code: str) -> str:
-    """order_no1_broker -> the FinMind securities_trader_id that holds its volume."""
-    b = branch_id(code)
-    return b[:3] + "0" if b[3] == "T" else HIDDEN.get(b, b)
-```
-
-Summed per FinMind ID, stock and side, the fills then equal FinMind's shares exactly for about 98% or more of
-(ID, stock, side) pairs, against 94–97% when codes are only decoded. Most of the rest differ by less than one board lot.
-
 ## Changes over time
 
 A code appears or disappears only when its branch opens, closes or merges.
