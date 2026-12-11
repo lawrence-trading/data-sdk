@@ -37,7 +37,8 @@ def get_microdata_orders(
 
     Path is taken from DATA_SDK_TW_MICRODATA_PATH (e.g. /mnt/nfs/backup/tw_microdata);
     files are orders/year=YYYY/month=MM/date=YYYYMMDD/part-0.parquet.
-    `order_no1_broker` is an anonymised broker code. A missing day raises FileNotFoundError.
+    `order_no1_broker` is an encoded broker branch code (docs/microdata/broker.md decodes it).
+    A missing day raises FileNotFoundError.
 
     Args:
         day: Trading day, e.g. "2025-04-30" or "20250430".

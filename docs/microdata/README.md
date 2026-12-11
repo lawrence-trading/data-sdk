@@ -25,7 +25,7 @@ Columns and codes follow the exchange's file layouts:
 | `time_restriction` | u8 | `0` ROD, `3` IOC, `4` FOK |
 | `order_type` | u8 | `0` cash, `1` margin buy (證金), `2` short sale (證金), `3` margin buy (broker), `4` short sale (broker), `5` securities-lending sale, `6` securities-lending sale (hedge) |
 | `investor_type` | cat | `I` individual, `J` other institution, `F` foreign, `M` investment trust fund |
-| `order_no1_broker` | str | anonymised broker code |
+| `order_no1_broker` | str | broker branch code, encoded ([decoding](broker.md)) |
 | `order_no2` | str | the broker's order ticket number (委託書編號) |
 
 ## Order records
