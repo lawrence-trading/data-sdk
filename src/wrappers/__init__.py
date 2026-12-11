@@ -9,6 +9,10 @@ from .order_book_wrapper import (
 from .tej_wrapper import TEJWrapper
 from .vix_wrapper import VixWrapper
 from .fop_wrapper import get_fop_parquet, get_fop_order_book
+from .tw_microdata_wrapper import (
+    get_microdata_orders,
+    get_microdata_trades,
+)
 
 __all__ = [
     "FinMindWrapper",
@@ -21,4 +25,6 @@ __all__ = [
     "get_fop_order_book",
     "TEJWrapper",
     "WarrantInfoWrapper",
+    "get_microdata_orders",
+    "get_microdata_trades",
 ]

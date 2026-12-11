@@ -95,6 +95,7 @@ export DATA_SDK_TEJ_CACHE_PATH="/mnt/nfs/backup/tej_cache"
 export DATA_SDK_FOP_PARQUET_PATH="/mnt/nfs/backup/fop_parquets"
 export DATA_SDK_VIX_PARQUET_PATH="/mnt/nfs/backup/taifex_vix/parquet"
 export DATA_SDK_WARRANT_HISTORY_PATH="/mnt/nfs/backup/warrant_history"
+export DATA_SDK_TW_MICRODATA_PATH="/mnt/nfs/backup/tw_microdata"
 ```
 
 ### API Keys
@@ -220,3 +221,4 @@ See `examples/example_crawler.py` for a complete example.
 # More features
 
 - [TAIFEX](docs/taifex/README.md): intraday VIX, futures/options market-data parquets and the order book rebuilt from them.
+- [TWSE order and trade records](docs/microdata/README.md): 委託檔 / 成交檔.
