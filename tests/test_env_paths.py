@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from data_sdk.wrappers import fop_wrapper, order_book_wrapper
+from data_sdk.wrappers import fop_wrapper, order_book_wrapper, tw_microdata_wrapper
 from data_sdk.wrappers.finmind_broker_wrapper import FinMindWrapper
 from data_sdk.wrappers.shioaji_wrapper import ShioajiWrapper
 from data_sdk.wrappers.tej_wrapper import TEJWrapper
@@ -18,6 +18,7 @@ ACCESSORS = [
     ("DATA_SDK_SHIOAJI_TICKS_PATH", ShioajiWrapper.ticks_dir),
     ("DATA_SDK_SHIOAJI_FUTURES_TICKS_PATH", ShioajiWrapper.futures_ticks_dir),
     ("DATA_SDK_WARRANT_HISTORY_PATH", WarrantInfoWrapper.warrant_history_dir),
+    ("DATA_SDK_TW_MICRODATA_PATH", tw_microdata_wrapper._microdata_base_path),
 ]
 
 
