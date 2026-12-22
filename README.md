@@ -29,34 +29,6 @@ df_warrant = get_order_book_warrant("2026-01-02", is_twse=True)
 df_w_sid   = get_order_book_warrant("2026-01-02", is_twse=True, sid="700339")
 ```
 
-`match_time` comes back as `"HH:MM:SS.ffffff"`. That column is computed, so a filter on it
-cannot reach the parquet's row-group statistics and forces a full scan. Pass
-`format_match_time=False` to keep the on-disk `Int64` (`HHMMSSffffff`) and let the predicate
-push down, which is what you want when scanning a whole day for a narrow time window.
-
-```python
-import polars as pl
-
-pre_open = (
-    get_order_book_stocks("2026-01-02", is_twse=True, lazy=True, format_match_time=False)
-    .filter(pl.col("match_time") < 90_000_000_000)
-    .collect()
-)
-```
-
-`get_order_book_stocks` reads two sources of the same Format 6 feed, chosen with `mode`:
-
-- `mode="native"`: our own capture in `DATA_SDK_ORDER_BOOK_PARQUET_PATH` (from 2025-06-02).
-- `mode="tej"`: the TEJ conversion in `DATA_SDK_TEJ_ORDER_BOOK_PARQUET_PATH` (2020-06-01 to 2026-06-30). `timestamp` is null.
-- `mode="merged"` (default): the TEJ file when the day has one, otherwise the native file. A day in neither raises `FileNotFoundError`.
-
-One parquet is read in every mode, so filters on the returned `LazyFrame` push down to it.
-
-```python
-native = get_order_book_stocks("2026-01-02", is_twse=True, mode="native")
-tej    = get_order_book_stocks("2022-03-01", is_twse=False, mode="tej")
-```
-
 ## Installation
 
 1.  Clone the repository:
@@ -177,37 +149,6 @@ df_warrant = get_order_book_warrant("2026-01-02", is_twse=True)           # all 
 df_w_sid   = get_order_book_warrant("2026-01-02", is_twse=True, sid="700339")  # single warrant
 ```
 
-### Use LazyFrame for parquet reads (recommended)
-
-When reading order-book parquet files, prefer `lazy=True` so the SDK returns a Polars `LazyFrame`.
-This is recommended because it can significantly reduce parquet I/O by pushing filters/projections down to the parquet scan before materialization.
-
-```python
-from data_sdk import get_order_book_stocks
-import polars as pl
-
-# Return LazyFrame instead of eager pandas DataFrame
-lf = get_order_book_stocks("2026-01-02", is_twse=True, lazy=True)
-
-# Apply additional filters/columns lazily, then collect only when needed
-df = (
-    lf.filter(
-        (pl.col("stock_code") == "2330")
-        & (pl.col("match_time") > "13:25:00.00000")
-    )
-      .select(["match_time", "stock_code", "bid_price", "ask_price"])
-      .collect()
-      .to_pandas()
-)
-```
-
-If you already know the stock id, you can also pass `sid` directly to reduce scanned data:
-
-```python
-lf = get_order_book_stocks("2026-01-02", is_twse=True, sid="2330", lazy=True)
-df = lf.collect().to_pandas()
-```
-
 ### Crawlers
 
 ```python
@@ -222,3 +163,4 @@ See `examples/example_crawler.py` for a complete example.
 
 - [TAIFEX](docs/taifex/README.md): intraday VIX, futures/options market-data parquets and the order book rebuilt from them.
 - [TWSE order and trade records](docs/microdata/README.md): 委託檔 / 成交檔.
+- [Order books](docs/order_book/README.md): stocks, odd lots and warrants.
